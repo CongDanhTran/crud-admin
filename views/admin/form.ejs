@@ -1,0 +1,81 @@
+<%- include('_layout_top', { title }) %>
+
+<div class="page-header">
+  <div>
+    <a href="<%= prefix %>/<%= slug %>" class="breadcrumb">← Back to <%= Model.name %> list</a>
+    <h1><%= isNew ? 'New' : 'Edit' %> <%= Model.name %> <%= !isNew ? '#' + record.id : '' %></h1>
+  </div>
+</div>
+
+<%- include('_flash') %>
+
+<% if (errors.length) { %>
+<div class="alert alert-error">
+  <strong>Please fix the following errors:</strong>
+  <ul>
+    <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+  </ul>
+</div>
+<% } %>
+
+<div class="form-card">
+  <form method="POST" action="<%= action %>">
+
+    <% meta.fields.forEach(field => { %>
+    <div class="form-group">
+      <label for="f_<%= field.name %>">
+        <%= field.label %>
+        <% if (field.required) { %><span class="required">*</span><% } %>
+        <small class="type-hint"><%= field.type %></small>
+      </label>
+
+      <% const currentVal = record[field.name] !== undefined ? record[field.name] : (field.defaultValue !== undefined ? field.defaultValue : ''); %>
+
+      <% if (field.tag === 'textarea') { %>
+        <textarea
+          id="f_<%= field.name %>"
+          name="<%= field.name %>"
+          class="form-control<%= field.isJson ? ' font-mono' : '' %>"
+          rows="<%= field.isJson ? 6 : 4 %>"
+          placeholder="<%= field.isJson ? 'Valid JSON…' : '' %>"
+        ><%= field.isJson && currentVal ? JSON.stringify(currentVal, null, 2) : (currentVal || '') %></textarea>
+
+      <% } else if (field.tag === 'select') { %>
+        <select id="f_<%= field.name %>" name="<%= field.name %>" class="form-control">
+          <% field.options.forEach(opt => { %>
+            <option value="<%= opt %>" <%= String(currentVal) === String(opt) ? 'selected' : '' %>><%= opt === '' ? '— Select —' : opt %></option>
+          <% }) %>
+        </select>
+
+      <% } else { %>
+        <input
+          type="<%= field.inputType %>"
+          id="f_<%= field.name %>"
+          name="<%= field.name %>"
+          class="form-control"
+          value="<%= field.inputType === 'datetime-local' && currentVal ? new Date(currentVal).toISOString().slice(0,16) : (currentVal || '') %>"
+          <% if (field.required) { %>required<% } %>
+          <% if (field.step) { %>step="<%= field.step %>"<% } %>
+        />
+      <% } %>
+    </div>
+    <% }) %>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <%= isNew ? 'Create' : 'Save Changes' %>
+      </button>
+      <a href="<%= prefix %>/<%= slug %>" class="btn btn-ghost">Cancel</a>
+
+      <% if (!isNew) { %>
+      <form method="POST" action="<%= prefix %>/<%= slug %>/<%= record.id %>?_method=DELETE"
+        onsubmit="return confirm('Delete this record permanently?')" style="margin-left:auto">
+        <button type="submit" class="btn btn-danger">Delete Record</button>
+      </form>
+      <% } %>
+    </div>
+
+  </form>
+</div>
+
+<%- include('_layout_bottom') %>

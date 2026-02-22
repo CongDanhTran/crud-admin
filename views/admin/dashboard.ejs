@@ -1,0 +1,17 @@
+<%- include('_layout_top', { title }) %>
+
+<div class="page-header">
+  <h1>⚡ Admin Dashboard</h1>
+  <p class="subtitle">Select a model below to manage its records.</p>
+</div>
+
+<div class="stats-grid">
+  <% counts.forEach(({ name, count }) => { %>
+  <a href="<%= prefix %>/<%= name.toLowerCase() %>" class="stat-card">
+    <span class="stat-count"><%= count.toLocaleString() %></span>
+    <span class="stat-name"><%= name %></span>
+  </a>
+  <% }) %>
+</div>
+
+<%- include('_layout_bottom') %>

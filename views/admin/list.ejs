@@ -1,0 +1,81 @@
+<%- include('_layout_top', { title }) %>
+
+<div class="page-header">
+  <div>
+    <h1><%= Model.name %></h1>
+    <span class="badge"><%= count.toLocaleString() %> records</span>
+  </div>
+  <a href="<%= prefix %>/<%= slug %>/new" class="btn btn-primary">+ New <%= Model.name %></a>
+</div>
+
+<%- include('_flash') %>
+
+<!-- Search bar -->
+<form class="search-bar" method="GET" action="<%= prefix %>/<%= slug %>">
+  <input
+    type="text"
+    name="q"
+    value="<%= search %>"
+    placeholder="Search <%= Model.name %>..."
+    class="search-input"
+  />
+  <button type="submit" class="btn btn-secondary">Search</button>
+  <% if (search) { %><a href="<%= prefix %>/<%= slug %>" class="btn btn-ghost">✕ Clear</a><% } %>
+</form>
+
+<!-- Data table -->
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <% meta.listFields.forEach(f => { %><th><%= f.label %></th><% }) %>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (rows.length === 0) { %>
+      <tr><td colspan="<%= meta.listFields.length + 1 %>" class="empty-state">No records found.</td></tr>
+      <% } %>
+      <% rows.forEach(row => { %>
+      <tr>
+        <% meta.listFields.forEach(f => { %>
+        <td class="cell-truncate">
+          <% const val = row[f.name]; %>
+          <% if (val === null || val === undefined) { %>
+            <span class="null-value">—</span>
+          <% } else if (f.type === 'BOOLEAN') { %>
+            <span class="badge badge-<%= val ? 'green' : 'red' %>"><%= val ? 'Yes' : 'No' %></span>
+          <% } else if (f.type === 'DATE' && val) { %>
+            <%= new Date(val).toLocaleString() %>
+          <% } else { %>
+            <%= String(val).length > 60 ? String(val).substring(0, 60) + '…' : val %>
+          <% } %>
+        </td>
+        <% }) %>
+        <td class="col-actions">
+          <a href="<%= prefix %>/<%= slug %>/<%= row.id %>/edit" class="btn btn-sm btn-secondary">Edit</a>
+          <form method="POST" action="<%= prefix %>/<%= slug %>/<%= row.id %>?_method=DELETE"
+            onsubmit="return confirm('Delete this <%= Model.name %>?')" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+<% if (totalPages > 1) { %>
+<div class="pagination">
+  <% if (page > 1) { %>
+    <a href="<%= prefix %>/<%= slug %>?page=<%= page-1 %>&q=<%= encodeURIComponent(search) %>" class="btn btn-ghost">← Prev</a>
+  <% } %>
+  <span class="page-info">Page <%= page %> of <%= totalPages %></span>
+  <% if (page < totalPages) { %>
+    <a href="<%= prefix %>/<%= slug %>?page=<%= page+1 %>&q=<%= encodeURIComponent(search) %>" class="btn btn-ghost">Next →</a>
+  <% } %>
+</div>
+<% } %>
+
+<%- include('_layout_bottom') %>
